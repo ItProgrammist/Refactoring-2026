@@ -1,0 +1,74 @@
+﻿@using Library.Utilities
+@model Library.ViewModels.CountryViewModel
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Countries of Item Authors</h1>
+
+<div class="row">
+    <div class="col-md-7">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>
+                        Country Name
+                    </th>
+                    
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.PagedCountries?.Data)
+                {
+                    <tr>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Name)
+                        </td>
+                        
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-dark">Edit</a> |
+                            <button class="btn btn-danger" onclick="openDeleteModal(@item.Id, '@item.Name', '@ViewContext.RouteData.Values["controller"]')">Delete</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="col-md-5">
+        <form asp-action="CreateorUpdate" method="post">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-group">
+                <label asp-for="Name"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <br />
+            <button type="submit" class="btn btn-primary">Save</button>
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
+<cs-pager cs-paging-pagesize=(int)Model.PagedCountries.PageSize
+          cs-paging-pagenumber=(int)Model.PagedCountries.PageNumber
+          cs-paging-totalitems=(int)Model.PagedCountries.TotalItems
+          cs-pagenumber-param="pageNumber"
+          asp-controller="Country"
+
+          asp-action="Index"
+          cs-pager-li-current-class="page-item active"
+          cs-pager-li-other-class="page-item"
+          cs-pager-li-non-active-class="page-item disabled"
+          cs-pager-link-current-class="page-link"
+          cs-pager-link-other-class="page-link">
+</cs-pager>

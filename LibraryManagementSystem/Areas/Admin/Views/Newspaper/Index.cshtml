@@ -1,0 +1,93 @@
+﻿@using Library.Utilities
+@model PagedResult<Library.ViewModels.NewspaperViewModel>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Newspapers</h1>
+
+<form asp-action="Index" method="get">
+    <input type="text" name="searchTerm" value="@ViewBag.SearchTerm" style="width: 400px" placeholder="Search by Newspaper" />
+    <button type="submit" class="btn btn-primary">Search</button>
+    <a asp-action="Index" class="btn btn-primary">Clear</a>
+</form>
+
+<p>
+    <a asp-action="Create" class="btn btn-secondary">Add a New Newspaper</a>
+</p>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>
+                ItemCode
+            </th>
+            <th>
+                Title
+            </th>
+            <th>
+                ISSN
+            </th>
+            <th>
+                Issued Date
+            </th>
+            <th>
+                Issue Number
+            </th>
+            <th>
+                Language
+            </th>
+            <th>
+                Category
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model.Data) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.ItemCode)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Title)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.ISSN)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IssuedDate)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IssueNumber)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Language.Name)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Category.Name)
+            </td>
+            <td>
+                <div class="d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-dark">Edit</a> |
+                <button class="btn btn-sm btn-danger" onclick="openDeleteModal(@item.Id, '@item.Title', '@ViewContext.RouteData.Values["controller"]')">Delete</button>
+                </div>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
+
+<cs-pager cs-paging-pagesize=(int)Model.PageSize
+          cs-paging-pagenumber=(int)Model.PageNumber
+          cs-paging-totalitems=(int)Model.TotalItems
+          cs-pagenumber-param="pageNumber"
+          asp-controller="Newspaper"
+
+          asp-action="Index"
+          cs-pager-li-current-class="page-item active"
+          cs-pager-li-other-class="page-item"
+          cs-pager-li-non-active-class="page-item disabled"
+          cs-pager-link-current-class="page-link"
+          cs-pager-link-other-class="page-link">
+</cs-pager>
