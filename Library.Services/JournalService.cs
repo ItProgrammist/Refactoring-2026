@@ -29,36 +29,11 @@ namespace Library.Services
 
         public PagedResult<JournalViewModel> GetAll(int pageNumber, int pageSize)
         {
-            int totalCount;
-            var vm = new JournalViewModel();
-            List<JournalViewModel> vmList = new List<JournalViewModel>();
-            try
-            {
-                int ExcludeRecords = (pageSize * pageNumber) - pageSize;
-
-                var modelList = _unitOfWork.GenericRepository<Journal>()
-                    .GetAll(includeProperties: "Language,Category,Publisher,FieldOfStudy")
-                    .Skip(ExcludeRecords).Take(pageSize).ToList();
-
-                totalCount = _unitOfWork.GenericRepository<Journal>().GetAll().ToList().Count;
-
-                vmList = ConvertModelToViewModelList(modelList);
-
-                var result = new PagedResult<JournalViewModel>
-                {
-                    Data = vmList,
-                    TotalItems = totalCount,
-                    PageNumber = pageNumber,
-                    PageSize = pageSize
-                };
-
-                return result;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return _unitOfWork.GenericRepository<Journal>()
+                .GetAll(includeProperties: "Language,Category,Publisher,FieldOfStudy")
+                .ToPagedResult(pageNumber, pageSize, x => new JournalViewModel(x));
         }
+
 
         private List<JournalViewModel> ConvertModelToViewModelList(List<Journal> modelList)
         {

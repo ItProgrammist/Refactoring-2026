@@ -28,40 +28,12 @@ namespace Library.Services
         }
 
         public PagedResult<AuthorViewModel> GetAll(int pageNumber, int pageSize)
-        { 
-            var vm = new AuthorViewModel();
-            int totalCount;
-            List<AuthorViewModel> vmList = new List<AuthorViewModel>();
-
-            try
-            {
-                int excludeRecords = (pageSize * pageNumber) - pageSize;
-
-                // Include "Country" navigation property
-                var modelList = _unitOfWork
-                    .GenericRepository<Author>()
-                    .GetAll(includeProperties: "Country")
-                    .Skip(excludeRecords)
-                    .Take(pageSize)
-                    .ToList();
-
-                totalCount = _unitOfWork.GenericRepository<Author>().GetAll().ToList().Count();
-
-                vmList = ConvertModelToViewModelList(modelList);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-
-            return new PagedResult<AuthorViewModel>
-            {
-                Data = vmList,
-                TotalItems = totalCount,
-                PageNumber = pageNumber,
-                PageSize = pageSize
-            };
+        {
+            return _unitOfWork.GenericRepository<Author>()
+                .GetAll(includeProperties: "Country")
+                .ToPagedResult(pageNumber, pageSize, x => new AuthorViewModel(x));
         }
+
 
         private List<AuthorViewModel> ConvertModelToViewModelList(List<Author> modelList)
         {

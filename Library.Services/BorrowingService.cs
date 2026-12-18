@@ -32,35 +32,11 @@ namespace Library.Services
 
         public PagedResult<BorrowingViewModel> GetAll(int pageNumber, int pageSize)
         {
-            var vm = new BorrowingViewModel();
-            int totalCount;
-            List<BorrowingViewModel> vmList = new List<BorrowingViewModel>();
-            try
-            {
-                int ExcludeRecords = (pageSize * pageNumber) - pageSize;
-
-                var modelList = _unitOfWork.GenericRepository<Borrowing>()
-                    .GetAll(includeProperties: "ApplicationUser,ItemCopy.LibraryItem")
-                    .Skip(ExcludeRecords).Take(pageSize).ToList();
-
-                totalCount = _unitOfWork.GenericRepository<Borrowing>().GetAll().ToList().Count;
-
-                vmList = ConvertModelToViewModelList(modelList);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-
-            var result = new PagedResult<BorrowingViewModel>
-            {
-                Data = vmList,
-                TotalItems = totalCount,
-                PageNumber = pageNumber,
-                PageSize = pageSize
-            };
-            return result;
+            return _unitOfWork.GenericRepository<Borrowing>()
+                .GetAll(includeProperties: "ApplicationUser,ItemCopy.LibraryItem")
+                .ToPagedResult(pageNumber, pageSize, x => new BorrowingViewModel(x));
         }
+
 
         private List<BorrowingViewModel> ConvertModelToViewModelList(List<Borrowing> modelList)
         {

@@ -31,35 +31,11 @@ namespace Library.Services
 
         public PagedResult<BookViewModel> GetAll(int pageNumber, int pageSize)
         {
-            int totalCount;
-            var vm = new BookViewModel();
-            List<BookViewModel> vmList = new List<BookViewModel>();
-            try
-            {
-                int ExcludeRecords = (pageSize * pageNumber) - pageSize;
-
-                var modelList = _unitOfWork.GenericRepository<Book>()
-                    .GetAll(includeProperties:"Language,Category,Publisher,Genre")
-                    .Skip(ExcludeRecords).Take(pageSize).ToList();
-
-                totalCount = _unitOfWork.GenericRepository<Book>().GetAll().ToList().Count;
-
-                vmList = ConvertModelToViewModelList(modelList);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-
-            var result = new PagedResult<BookViewModel>
-            {
-                Data = vmList,
-                TotalItems = totalCount,
-                PageNumber = pageNumber,
-                PageSize = pageSize
-            };
-            return result;
+            return _unitOfWork.GenericRepository<Book>()
+                .GetAll(includeProperties: "Language,Category,Publisher,Genre")
+                .ToPagedResult(pageNumber, pageSize, x => new BookViewModel(x));
         }
+
 
         private List<BookViewModel> ConvertModelToViewModelList(List<Book> modelList)
         {
