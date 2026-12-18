@@ -12,6 +12,12 @@ namespace Library.Services
 {
     public class UserCodeService : IUserCodeService
     {
+        private const string MemberRoleKey = "Member";
+        private const string StaffRoleKey = "Staff";
+        private const string MemberCodePrefix = "MEM";
+        private const string StaffCodePrefix = "STF";
+        private const string UserCodeFormat = "LIB-{0}-{1:0000}";
+
         private readonly ApplicationDbContext _db;
 
         public UserCodeService(ApplicationDbContext db)
@@ -25,10 +31,11 @@ namespace Library.Services
 
             string? prefix = roleKey switch
             {
-                "Member" => "MEM",
-                "Staff" => "STF",
+                MemberRoleKey => MemberCodePrefix,
+                StaffRoleKey => StaffCodePrefix,
                 _ => null
             };
+
 
             if (prefix is null)
                 throw new ArgumentException("Role key must be 'Member' or 'Staff'", nameof(roleKey));
@@ -53,7 +60,8 @@ namespace Library.Services
                 return await GenerateNextAsync(roleKey, ct); // retry once
             }
 
-            return $"LIB-{prefix}-{counter.LastNumber:0000}";
+            return string.Format(UserCodeFormat, prefix, counter.LastNumber);
+
         }
     }
 }

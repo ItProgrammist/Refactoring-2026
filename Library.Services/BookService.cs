@@ -91,7 +91,7 @@ namespace Library.Services
                 var itemCopy = new ItemCopy
                 {
                     LibraryItemId = newBook.Id,
-                    ShelfLocation = book.ShelfLocation ?? "Default Shelf",
+                    ShelfLocation = book.ShelfLocation ?? DefaultShelfLocation,
                     Available = true,
                     ItemCopyCode = $"{bookCode}-{i}"
                 };
@@ -169,6 +169,7 @@ namespace Library.Services
             };
         }
 
+        private const string DefaultShelfLocation = "Default Shelf";
         private const string BookCodePrefix = "BK";
 
         public string GenerateNextBookCode()

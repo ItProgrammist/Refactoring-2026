@@ -12,6 +12,7 @@ namespace Library.Services
 {
     public class BorrowingService : IBorrowingService
     {
+        private const decimal DailyOverdueFineRate = 10m;
         private readonly IUnitOfWork _unitOfWork;
 
         public BorrowingService(IUnitOfWork unitOfWork)
@@ -125,7 +126,7 @@ namespace Library.Services
                 var fine = new Fine
                 {
                     BorrowingId = borrowing.Id,
-                    Amount = daysLate * 10, //  Rs. 10 per day
+                    Amount = daysLate * DailyOverdueFineRate,
                     IssuedDate = DateTime.Now,
                     IsPaid = false
                 };
