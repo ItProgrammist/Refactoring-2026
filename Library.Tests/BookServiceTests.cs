@@ -30,7 +30,7 @@ namespace Library.Tests
         [Fact]
         public void GenerateNextBookCode_WhenDatabaseIsEmpty_ReturnsFirstBookCode()
         {
-            _bookRepoMock.Setup(r => r.GetAll(null, null, "")).Returns(new List<Book>());
+            _bookRepoMock.Setup(r => r.GetAll()).Returns(new List<Book>().AsQueryable());
 
             var result = _bookService.GenerateNextBookCode();
 
@@ -45,7 +45,7 @@ namespace Library.Tests
             {
                 new Book { Id = 1, ItemCode = "ITD-BK-00041" }
             };
-            _bookRepoMock.Setup(r => r.GetAll(null, null, "")).Returns(books);
+            _bookRepoMock.Setup(r => r.GetAll()).Returns(books.AsQueryable());
 
             var result = _bookService.GenerateNextBookCode();
 
@@ -60,7 +60,7 @@ namespace Library.Tests
             {
                 new Book { Id = 5, ItemCode = "ITD-BK-00099" }
             };
-            _bookRepoMock.Setup(r => r.GetAll(null, null, "")).Returns(books);
+            _bookRepoMock.Setup(r => r.GetAll()).Returns(books.AsQueryable());
 
             var result = _bookService.GenerateNextBookCode();
 
@@ -75,7 +75,7 @@ namespace Library.Tests
             {
                 new Book { Id = 10, ItemCode = null! }
             };
-            _bookRepoMock.Setup(r => r.GetAll(null, null, "")).Returns(books);
+            _bookRepoMock.Setup(r => r.GetAll()).Returns(books.AsQueryable());
 
             var result = _bookService.GenerateNextBookCode();
 
@@ -90,7 +90,7 @@ namespace Library.Tests
             {
                 new Book { Id = 3, ItemCode = "INVALID-CODE-999" }
             };
-            _bookRepoMock.Setup(r => r.GetAll(null, null, "")).Returns(books);
+            _bookRepoMock.Setup(r => r.GetAll()).Returns(books.AsQueryable());
 
             var result = _bookService.GenerateNextBookCode();
 
@@ -107,7 +107,7 @@ namespace Library.Tests
                 new Book { Id = 15, ItemCode = "ITD-BK-00015" },
                 new Book { Id = 7, ItemCode = "ITD-BK-00007" }
             };
-            _bookRepoMock.Setup(r => r.GetAll(null, null, "")).Returns(books);
+            _bookRepoMock.Setup(r => r.GetAll()).Returns(books.AsQueryable());
 
             var result = _bookService.GenerateNextBookCode();
 
@@ -122,7 +122,7 @@ namespace Library.Tests
             {
                 new Book { Id = 1, Title = "Clean Code", ISBN = "978-0132350884" }
             };
-            _bookRepoMock.Setup(r => r.GetAll(null, null, "")).Returns(existing);
+            _bookRepoMock.Setup(r => r.GetAll()).Returns(existing.AsQueryable());
 
             var vm = new BookViewModel { Title = "Clean Code", ISBN = "978-0132350884" };
             var result = _bookService.InsertBook(vm);
@@ -136,7 +136,7 @@ namespace Library.Tests
         [Fact]
         public void InsertBook_WhenNumberOfCopiesIsZero_CreatesSingleDefaultCopy()
         {
-            _bookRepoMock.Setup(r => r.GetAll(null, null, "")).Returns(new List<Book>());
+            _bookRepoMock.Setup(r => r.GetAll()).Returns(new List<Book>().AsQueryable());
 
             var vm = new BookViewModel
             {
@@ -159,7 +159,7 @@ namespace Library.Tests
         [Fact]
         public void InsertBook_WhenValidNewBookWithThreeCopies_AddsBookAndThreeCopies()
         {
-            _bookRepoMock.Setup(r => r.GetAll(null, null, "")).Returns(new List<Book>());
+            _bookRepoMock.Setup(r => r.GetAll()).Returns(new List<Book>().AsQueryable());
 
             var vm = new BookViewModel
             {
