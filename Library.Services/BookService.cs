@@ -193,22 +193,17 @@ namespace Library.Services
             };
         }
 
+        private const string BookCodePrefix = "BK";
+
         public string GenerateNextBookCode()
         {
-            var lastbook = _unitOfWork.GenericRepository<Book>()
-           .GetAll()
-           .OrderByDescending(e => e.Id)
-           .FirstOrDefault();
+            var lastBook = _unitOfWork.GenericRepository<Book>()
+                .GetAll()
+                .OrderByDescending(e => e.Id)
+                .FirstOrDefault();
 
-            int lastNumber = 0;
-
-            if (lastbook != null && Regex.IsMatch(lastbook.ItemCode ?? "", @"^ITD-BK-(\d{5})$"))
-            {
-                var match = Regex.Match(lastbook.ItemCode, @"^ITD-BK-(\d{5})$");
-                lastNumber = int.Parse(match.Groups[1].Value);
-            }
-
-            return $"ITD-BK-{(lastNumber + 1).ToString("D5")}";
+            return ItemCodeGenerator.GenerateNextCode(lastBook?.ItemCode, BookCodePrefix);
         }
+
     }
 }

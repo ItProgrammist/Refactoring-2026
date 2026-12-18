@@ -95,7 +95,7 @@ namespace Library.Services
                 FieldOfStudyId = journal.FieldOfStudyId,
                 ItemCode = journal.ItemCode
             };
-            
+
             _unitOfWork.GenericRepository<Journal>().Add(model);
             _unitOfWork.Save();
 
@@ -104,7 +104,6 @@ namespace Library.Services
 
         public void UpdateJournal(JournalViewModel journal)
         {
-           
             var ModelById = _unitOfWork.GenericRepository<Journal>().GetById(journal.Id);
             if (journal == null)
                 throw new KeyNotFoundException($"Journal with Id {journal.Id} not found.");
@@ -151,7 +150,6 @@ namespace Library.Services
                 PublisherId = p.PublisherId,
                 Description = p.Description,
                 FieldOfStudyId = p.FieldOfStudyId,
-
             }).ToList();
 
             return new PagedResult<JournalViewModel>
@@ -163,22 +161,16 @@ namespace Library.Services
             };
         }
 
+        private const string JournalCodePrefix = "JR";
+
         public string GenerateNextJournalCode()
         {
             var lastJournal = _unitOfWork.GenericRepository<Journal>()
-            .GetAll()
-            .OrderByDescending(e => e.Id)
-            .FirstOrDefault();
+                .GetAll()
+                .OrderByDescending(e => e.Id)
+                .FirstOrDefault();
 
-            int lastNumber = 0;
-
-            if (lastJournal != null && Regex.IsMatch(lastJournal.ItemCode ?? "", @"^ITD-JR-(\d{5})$"))
-            {
-                var match = Regex.Match(lastJournal.ItemCode, @"^ITD-JR-(\d{5})$");
-                lastNumber = int.Parse(match.Groups[1].Value);
-            }
-
-            return $"ITD-JR-{(lastNumber + 1).ToString("D5")}";
+            return ItemCodeGenerator.GenerateNextCode(lastJournal?.ItemCode, JournalCodePrefix);
         }
     }
 }
