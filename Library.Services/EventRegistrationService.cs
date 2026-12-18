@@ -35,32 +35,34 @@ namespace Library.Services
         public async Task<List<EventParticipationAdminViewModel>> GetEventParticipationReportAsync()
         {
             var participants = _unitOfWork.GenericRepository<EventParticipant>()
-            .GetAll(includeProperties: "LibraryEvent,ApplicationUser")
-            .ToList();
+                .GetAll(includeProperties: "LibraryEvent,ApplicationUser")
+                .ToList();
 
             var grouped = participants
-                .GroupBy(p => new
-                {
-                    p.LibraryEvent.Id,
-                    p.LibraryEvent.Title,
-                    p.LibraryEvent.StartDate,
-                    p.LibraryEvent.Location
-                })
+                .GroupBy(p => p.LibraryEvent)
                 .Select(g => new EventParticipationAdminViewModel
                 {
                     EventTitle = g.Key.Title,
                     StartDate = g.Key.StartDate,
                     Location = g.Key.Location,
-                    Participants = g.Select(p => new EventParticipationAdminViewModel.ParticipantDetail
-                    {
-                        FullName = p.ApplicationUser.FullName,
-                        UserCode = p.ApplicationUser.UserCode,
-                        Status = p.ParticipantStatus
-                    }).ToList()
-                }).ToList();
+                    Participants = g.Select(MapToParticipantDetail).ToList()
+                })
+                .ToList();
 
             return await Task.FromResult(grouped);
         }
+
+        private static EventParticipationAdminViewModel.ParticipantDetail MapToParticipantDetail(EventParticipant participant)
+        {
+            var user = participant.ApplicationUser;
+            return new EventParticipationAdminViewModel.ParticipantDetail
+            {
+                FullName = user.FullName,
+                UserCode = user.UserCode,
+                Status = participant.ParticipantStatus
+            };
+        }
+
 
         public async Task<IEnumerable<EventParticipantViewModel>> GetRegistrationsByEventAsync(int eventId)
         {
