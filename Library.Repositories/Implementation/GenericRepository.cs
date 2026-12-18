@@ -25,13 +25,6 @@ namespace Library.Repositories.Implementation
             dbSet.Add(entity);
         }
 
-        public async Task<T> AddAsync(T entity)
-        {
-            dbSet.Add(entity);
-            return entity;
-        }
-
-
         public void Delete(T entity)
         {
             if (_context.Entry(entity).State == EntityState.Detached)
@@ -39,16 +32,6 @@ namespace Library.Repositories.Implementation
                 dbSet.Attach(entity);
             }
             dbSet.Remove(entity);
-        }
-
-        public async Task<T> DeleteAsync(T entity)
-        {
-            if (_context.Entry(entity).State == EntityState.Detached)
-            {
-                dbSet.Attach(entity);
-            }
-            dbSet.Remove(entity);
-            return entity;
         }
 
         private bool disposed = false;
@@ -113,13 +96,6 @@ namespace Library.Repositories.Implementation
         {
             dbSet.Attach(entity);
             _context.Entry(entity).State = EntityState.Modified;
-        }
-
-        public async Task<T> UpdateAsync(T entity)
-        {
-            dbSet.Attach(entity);
-            _context.Entry(entity).State = EntityState.Modified;
-            return entity;
         }
 
         public IQueryable<T> GetAll()
