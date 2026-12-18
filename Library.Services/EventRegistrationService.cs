@@ -19,11 +19,11 @@ namespace Library.Services
             _unitOfWork = unitOfWork;
         }
 
-        public async Task CancelRegistrationAsync(int eventregistrationId, string userId)
+        public async Task CancelRegistrationAsync(int eventRegistrationId, string userId)
         {
             var registration = _unitOfWork.GenericRepository<EventParticipant>()
             .GetAll()
-            .FirstOrDefault(p => p.Id == eventregistrationId && p.ApplicationUserId == userId);
+            .FirstOrDefault(p => p.Id == eventRegistrationId && p.ApplicationUserId == userId);
 
             if (registration == null)
                 throw new Exception("Registration not found.");

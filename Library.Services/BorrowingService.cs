@@ -62,7 +62,7 @@ namespace Library.Services
             if (!itemCopy.Available)
                 return "This item is not available.";
 
-            var borrowingitem = new Borrowing
+            var borrowingItem = new Borrowing
             {
                 UserId = borrowing.UserId,
                 
@@ -75,7 +75,7 @@ namespace Library.Services
 
             itemCopy.Available = false;
 
-            _unitOfWork.GenericRepository<Borrowing>().Add(borrowingitem);
+            _unitOfWork.GenericRepository<Borrowing>().Add(borrowingItem);
             _unitOfWork.GenericRepository<ItemCopy>().Update(itemCopy);
             _unitOfWork.Save();
 
@@ -84,14 +84,14 @@ namespace Library.Services
 
         public string UpdateBorrowing(BorrowingViewModel borrowing)
         {
-            var borrowingitem = _unitOfWork.GenericRepository<Borrowing>().GetById(borrowing.Id);
-            if (borrowingitem == null)
+            var existingBorrowing = _unitOfWork.GenericRepository<Borrowing>().GetById(borrowing.Id);
+            if (existingBorrowing == null)
                 return "Borrowing record not found.";
 
-            borrowingitem.ReturnedDate = borrowing.ReturnedDate;
-            borrowingitem.BorrowedStatus = borrowing.BorrowedStatus;
+            existingBorrowing.ReturnedDate = borrowing.ReturnedDate;
+            existingBorrowing.BorrowedStatus = borrowing.BorrowedStatus;
 
-            if (borrowingitem.ReturnedDate != null)
+            if (existingBorrowing.ReturnedDate != null)
             {
                 var itemCopy = _unitOfWork.GenericRepository<ItemCopy>().GetById(borrowing.ItemCopyId);
                 if (itemCopy != null)
@@ -101,7 +101,7 @@ namespace Library.Services
                 }
             }
 
-            _unitOfWork.GenericRepository<Borrowing>().Update(borrowingitem);
+            _unitOfWork.GenericRepository<Borrowing>().Update(existingBorrowing);
             _unitOfWork.Save();
 
             return "Borrowing updated.";

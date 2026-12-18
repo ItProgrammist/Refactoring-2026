@@ -79,22 +79,22 @@ namespace Library.Services
 
         public void UpdateJournal(JournalViewModel journal)
         {
-            var ModelById = _unitOfWork.GenericRepository<Journal>().GetById(journal.Id);
-            if (journal == null)
+            var existingJournal = _unitOfWork.GenericRepository<Journal>().GetById(journal.Id);
+            if (existingJournal == null)
                 throw new KeyNotFoundException($"Journal with Id {journal.Id} not found.");
 
-            ModelById.Title = journal.Title;
-            ModelById.Description = journal.Description;
-            ModelById.PublishedYear = journal.PublishedYear;
-            ModelById.Volume = journal.Volume;
-            ModelById.Issue = journal.Issue;
-            ModelById.LanguageId = journal.LanguageId;
-            ModelById.PublisherId = journal.PublisherId;
-            ModelById.CategoryId = journal.CategoryId;
-            ModelById.ISSN = journal.ISSN;
-            ModelById.FieldOfStudyId = journal.FieldOfStudyId;
+            existingJournal.Title = journal.Title;
+            existingJournal.Description = journal.Description;
+            existingJournal.PublishedYear = journal.PublishedYear;
+            existingJournal.Volume = journal.Volume;
+            existingJournal.Issue = journal.Issue;
+            existingJournal.LanguageId = journal.LanguageId;
+            existingJournal.PublisherId = journal.PublisherId;
+            existingJournal.CategoryId = journal.CategoryId;
+            existingJournal.ISSN = journal.ISSN;
+            existingJournal.FieldOfStudyId = journal.FieldOfStudyId;
 
-            _unitOfWork.GenericRepository<Journal>().Update(ModelById);
+            _unitOfWork.GenericRepository<Journal>().Update(existingJournal);
             _unitOfWork.Save();
         }
 

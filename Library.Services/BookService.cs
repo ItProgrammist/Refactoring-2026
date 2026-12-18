@@ -112,21 +112,21 @@ namespace Library.Services
 
         public void UpdateBook(BookViewModel book)
         {
-            var ModelById = _unitOfWork.GenericRepository<Book>().GetById(book.Id);
-            if (book == null)
+            var existingBook = _unitOfWork.GenericRepository<Book>().GetById(book.Id);
+            if (existingBook == null)
                 throw new KeyNotFoundException($"Book with Id {book.Id} not found.");
 
-            ModelById.Title = book.Title;
-            ModelById.Description = book.Description;
-            ModelById.PublishedYear = book.PublishedYear;
-            ModelById.Edition = book.Edition;
-            ModelById.LanguageId = book.LanguageId;
-            ModelById.PublisherId = book.PublisherId;
-            ModelById.CategoryId = book.CategoryId;
-            ModelById.GenreId = book.GenreId;
-            ModelById.ISBN = book.ISBN;
+            existingBook.Title = book.Title;
+            existingBook.Description = book.Description;
+            existingBook.PublishedYear = book.PublishedYear;
+            existingBook.Edition = book.Edition;
+            existingBook.LanguageId = book.LanguageId;
+            existingBook.PublisherId = book.PublisherId;
+            existingBook.CategoryId = book.CategoryId;
+            existingBook.GenreId = book.GenreId;
+            existingBook.ISBN = book.ISBN;
 
-            _unitOfWork.GenericRepository<Book>().Update(ModelById);
+            _unitOfWork.GenericRepository<Book>().Update(existingBook);
             _unitOfWork.Save();
         }
 

@@ -12,7 +12,7 @@ namespace Library.Services
     public interface IEventRegistrationService
     {
         Task<string> RegisterAsync(int eventId, string userId);
-        Task CancelRegistrationAsync(int eventregistrationId, string userId);
+        Task CancelRegistrationAsync(int eventRegistrationId, string userId);
         Task<IEnumerable<EventParticipantViewModel>> GetRegistrationsByEventAsync(int eventId);
         Task<IEnumerable<EventParticipantViewModel>> GetRegistrationsByUserAsync(string userId);
 
