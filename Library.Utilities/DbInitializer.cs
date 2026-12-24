@@ -30,40 +30,57 @@ namespace Library.Utilities
 
         public void Initialize()
         {
-            try
-            {
-                if (_context.Database.GetPendingMigrations().Count() > 0)
-                {
-                    _context.Database.Migrate();
-                }
-            }
-            catch (Exception)
-            {
-
-                throw;
-            }
+            ApplyPendingMigrations();
 
             if (!_roleManager.RoleExistsAsync(WebSiteRoles.WebSite_Admin).GetAwaiter().GetResult())
             {
-                _roleManager.CreateAsync(new IdentityRole(WebSiteRoles.WebSite_Admin)).GetAwaiter().GetResult();
-                _roleManager.CreateAsync(new IdentityRole(WebSiteRoles.WebSite_Member)).GetAwaiter().GetResult();
-                _roleManager.CreateAsync(new IdentityRole(WebSiteRoles.WebSite_Librarian)).GetAwaiter().GetResult();
-                _roleManager.CreateAsync(new IdentityRole(WebSiteRoles.WebSite_Staff)).GetAwaiter().GetResult();
-
-                _userManager.CreateAsync(new ApplicationUser
-                {
-                    UserName = "adminuser@gmail.com",
-                    Email = "adminuser@gmail.com",
-                    FullName = "Admin User",
-                    UserCode = "LIB-ADM-0001",
-                }, "Admin@123").GetAwaiter().GetResult();
-
-                var Appuser = _context.ApplicationUsers.FirstOrDefault(x => x.Email == "adminuser@gmail.com");
-                if (Appuser != null)
-                {
-                    _userManager.AddToRoleAsync(Appuser, WebSiteRoles.WebSite_Admin).GetAwaiter().GetResult();
-                }
+                SeedRoles();
+                SeedDefaultAdmin();
             }
         }
+
+        private void ApplyPendingMigrations()
+        {
+            if (_context.Database.GetPendingMigrations().Any())
+            {
+                _context.Database.Migrate();
+            }
+        }
+
+        private void SeedRoles()
+        {
+            string[] roles =
+            {
+                WebSiteRoles.WebSite_Admin,
+                WebSiteRoles.WebSite_Member,
+                WebSiteRoles.WebSite_Librarian,
+                WebSiteRoles.WebSite_Staff
+            };
+
+            foreach (var role in roles)
+            {
+                _roleManager.CreateAsync(new IdentityRole(role)).GetAwaiter().GetResult();
+            }
+        }
+
+        private void SeedDefaultAdmin()
+        {
+            const string adminEmail = "adminuser@gmail.com";
+
+            _userManager.CreateAsync(new ApplicationUser
+            {
+                UserName = adminEmail,
+                Email = adminEmail,
+                FullName = "Admin User",
+                UserCode = "LIB-ADM-0001",
+            }, "Admin@123").GetAwaiter().GetResult();
+
+            var appUser = _context.ApplicationUsers.FirstOrDefault(x => x.Email == adminEmail);
+            if (appUser != null)
+            {
+                _userManager.AddToRoleAsync(appUser, WebSiteRoles.WebSite_Admin).GetAwaiter().GetResult();
+            }
+        }
+
     }
 }
