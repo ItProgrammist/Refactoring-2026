@@ -116,22 +116,13 @@ namespace Library.Services
             if (borrowing == null || borrowing.ReturnedDate != null)
                 return "Invalid or already returned borrowing record.";
 
-            borrowing.ReturnedDate = DateTime.Now;
+            var returnedAt = DateTime.Now;
+            borrowing.ReturnedDate = returnedAt;
 
-            if (DateTime.Now > borrowing.DueDate)
+            if (returnedAt > borrowing.DueDate)
             {
                 borrowing.BorrowedStatus = BorrowedStatus.Overdue;
-                var daysLate = (DateTime.Now - borrowing.DueDate).Days;
-
-                var fine = new Fine
-                {
-                    BorrowingId = borrowing.Id,
-                    Amount = daysLate * DailyOverdueFineRate,
-                    IssuedDate = DateTime.Now,
-                    IsPaid = false
-                };
-
-                _unitOfWork.GenericRepository<Fine>().Add(fine);
+                _unitOfWork.GenericRepository<Fine>().Add(CreateOverdueFine(borrowing.Id, borrowing.DueDate, returnedAt));
             }
             else
             {
@@ -145,6 +136,19 @@ namespace Library.Services
 
             return "Book returned successfully.";
         }
+
+        private static Fine CreateOverdueFine(int borrowingId, DateTime dueDate, DateTime returnedAt)
+        {
+            var daysLate = (returnedAt - dueDate).Days;
+            return new Fine
+            {
+                BorrowingId = borrowingId,
+                Amount = daysLate * DailyOverdueFineRate,
+                IssuedDate = returnedAt,
+                IsPaid = false
+            };
+        }
+
 
         public PagedResult<BorrowingViewModel> GetBorrowingsByUser(string userId, int pageNumber, int pageSize)
         {
