@@ -147,47 +147,61 @@ namespace Library.Services
 
         public async Task<IdentityResult> UpdateApplicationUserAsync(ApplicationUserViewModel appuser)
         {
-            var user = await _userManager.FindByIdAsync(appuser.Id);
+            var user = await GetExistingUserOrThrowAsync(appuser.Id);
+            await EnsureEmailIsUniqueAsync(appuser.Email, appuser.Id);
+
+            MapUpdatedProfileFields(user, appuser);
+            await UpdateUserRoleIfChangedAsync(user, appuser.UserRole);
+
+            return await _userManager.UpdateAsync(user);
+        }
+
+        private async Task<ApplicationUser> GetExistingUserOrThrowAsync(string userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
             if (user == null)
                 throw new Exception("User not found");
 
-            var existingEmailUser = await _userManager.FindByEmailAsync(appuser.Email);
-            if (existingEmailUser != null && existingEmailUser.Id != appuser.Id)
-                throw new Exception("Email is already in use.");
+            return user;
+        }
 
+        private async Task EnsureEmailIsUniqueAsync(string email, string currentUserId)
+        {
+            var existingEmailUser = await _userManager.FindByEmailAsync(email);
+            if (existingEmailUser != null && existingEmailUser.Id != currentUserId)
+                throw new Exception("Email is already in use.");
+        }
+
+        private static void MapUpdatedProfileFields(ApplicationUser user, ApplicationUserViewModel appuser)
+        {
             user.FullName = appuser.FullName;
             user.CallingName = appuser.CallingName;
             user.Gender = appuser.Gender;
             user.Address = appuser.Address;
             user.DOB = appuser.DOB;
-            user.UserStatus = appuser.UserStatus;
             user.PictureUrl = appuser.PictureUrl;
             user.UserName = appuser.Email;
             user.Email = appuser.Email;
-
-            if (Enum.IsDefined(typeof(UserStatus), appuser.UserStatus))
-            {
-                user.UserStatus = appuser.UserStatus;
-            }
-            else
-            {
-                user.UserStatus = UserStatus.Active; // default fallback
-            }
-
-            var currentRoles = await _userManager.GetRolesAsync(user);
-            if (currentRoles.Any(r => r != appuser.UserRole))
-            {
-                await _userManager.RemoveFromRolesAsync(user, currentRoles);
-
-                var roleExists = await _roleManager.RoleExistsAsync(appuser.UserRole);
-                if (!roleExists)
-                    throw new Exception("Assigned role does not exist.");
-
-                await _userManager.AddToRoleAsync(user, appuser.UserRole);
-            }
-
-            return await _userManager.UpdateAsync(user);
+            user.UserStatus = Enum.IsDefined(typeof(UserStatus), appuser.UserStatus)
+                ? appuser.UserStatus
+                : UserStatus.Active;
         }
+
+        private async Task UpdateUserRoleIfChangedAsync(ApplicationUser user, string newRole)
+        {
+            var currentRoles = await _userManager.GetRolesAsync(user);
+            if (!currentRoles.Any(r => r != newRole))
+                return;
+
+            await _userManager.RemoveFromRolesAsync(user, currentRoles);
+
+            var roleExists = await _roleManager.RoleExistsAsync(newRole);
+            if (!roleExists)
+                throw new Exception("Assigned role does not exist.");
+
+            await _userManager.AddToRoleAsync(user, newRole);
+        }
+
 
         private List<ApplicationUserViewModel> ConvertModelToViewModelList(List<ApplicationUser> modelList)
         {
