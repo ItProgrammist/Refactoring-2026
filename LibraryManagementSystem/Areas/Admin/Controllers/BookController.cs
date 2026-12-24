@@ -92,28 +92,19 @@ namespace LibraryManagementSystem.Areas.Admin.Controllers
 
             }
 
-            var book = _unitOfWork.GenericRepository<Book>().GetById(vm.Id);
-            if (book == null)
+            try
+            {
+                _book.UpdateBook(vm);
+            }
+            catch (KeyNotFoundException)
+            {
                 return NotFound();
-
-            book.Id = vm.Id; 
-            book.Title = vm.Title;
-            book.Description = vm.Description;
-            book.ISBN = vm.ISBN;
-            book.ItemCode = vm.ItemCode;
-            book.CategoryId = vm.CategoryId;
-            book.PublishedYear = vm.PublishedYear;
-            book.PublisherId = vm.PublisherId;
-            book.LanguageId = vm.LanguageId;
-            book.GenreId = vm.GenreId;
-            book.Edition = vm.Edition;
-
-            _unitOfWork.GenericRepository<Book>().Update(book);
-            _unitOfWork.Save();
+            }
 
             TempData["SuccessMessage"] = $"{vm.Title} updated successfully !";
 
             return RedirectToAction(nameof(Create));
+
         }
 
         [HttpGet]
