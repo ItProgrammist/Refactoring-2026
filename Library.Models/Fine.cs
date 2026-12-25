@@ -15,7 +15,11 @@ namespace Library.Models
         [Required]
         [DataType(DataType.Date)]
         public DateTime IssuedDate { get; set; }
-        public bool IsPaid { get; set; }
+        public bool IsPaid
+        {
+            get => PaymentStatus == PaymentStatus.Completed;
+            set => PaymentStatus = value ? PaymentStatus.Completed : PaymentStatus.Pending;
+        }
         [DataType(DataType.Date)]
         public DateTime? PaidDate { get; set; }
 
