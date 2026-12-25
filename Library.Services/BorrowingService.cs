@@ -140,14 +140,9 @@ namespace Library.Services
         private static Fine CreateOverdueFine(int borrowingId, DateTime dueDate, DateTime returnedAt)
         {
             var daysLate = (returnedAt - dueDate).Days;
-            return new Fine
-            {
-                BorrowingId = borrowingId,
-                Amount = daysLate * DailyOverdueFineRate,
-                IssuedDate = returnedAt,
-                IsPaid = false
-            };
+            return Fine.CreateOverdue(borrowingId, daysLate, DailyOverdueFineRate, returnedAt);
         }
+
 
 
         public PagedResult<BorrowingViewModel> GetBorrowingsByUser(string userId, int pageNumber, int pageSize)

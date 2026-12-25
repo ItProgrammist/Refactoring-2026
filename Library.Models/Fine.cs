@@ -20,11 +20,30 @@ namespace Library.Models
         public DateTime? PaidDate { get; set; }
 
         public Borrowing Borrowing { get; set; }
-    }
-}
 
-namespace Library.Models
-{
+        public static Fine CreateOverdue(int borrowingId, int daysLate, decimal dailyRate, DateTime issuedDate)
+        {
+            if (daysLate <= 0)
+                throw new ArgumentOutOfRangeException(nameof(daysLate), "Days late must be positive.");
+
+            return new Fine
+            {
+                BorrowingId = borrowingId,
+                Amount = daysLate * dailyRate,
+                IssuedDate = issuedDate,
+                PaymentStatus = PaymentStatus.Pending,
+                IsPaid = false
+            };
+        }
+
+        public void MarkAsPaid(DateTime paidDate)
+        {
+            IsPaid = true;
+            PaidDate = paidDate;
+            PaymentStatus = PaymentStatus.Completed;
+        }
+    }
+
     public enum PaymentStatus
     {
         Overdue, Completed, Pending
