@@ -42,13 +42,7 @@ namespace LibraryManagementSystem.Areas.Admin.Controllers
             var vm = new BorrowingViewModel
             {
                 Users = await _userService.GetAllMembersAsSelectListAsync(),
-                AvailableItemCopies = _unitOfWork.GenericRepository<ItemCopy>()
-                    .GetAll(i => i.Available, includeProperties: "LibraryItem")
-                    .Select(i => new SelectListItem
-                    {
-                        Value = i.Id.ToString(),
-                        Text = i.LibraryItem.Title + " - " + i.Id
-                    })
+                AvailableItemCopies = await _itemCopyService.GetAvailableItemCopiesAsSelectListAsync()
             };
 
             return View(vm);
@@ -60,21 +54,14 @@ namespace LibraryManagementSystem.Areas.Admin.Controllers
             if (!ModelState.IsValid)
             {
                 vm.Users = await _userService.GetAllMembersAsSelectListAsync();
-                vm.AvailableItemCopies = _unitOfWork.GenericRepository<ItemCopy>()
-                    .GetAll(includeProperties: "LibraryItem")
-                    .Where(i => i.Available)
-                    .Select(i => new SelectListItem
-                    {
-                        Value = i.Id.ToString(),
-                        Text = i.LibraryItem.Title + " - " + i.ItemCopyCode
-                    });
-                //return View(vm);
+                vm.AvailableItemCopies = await _itemCopyService.GetAvailableItemCopiesAsSelectListAsync();
             }
 
             var result = _borrowingService.InsertBorrowing(vm);
             TempData["SuccessMessage"] = result;
             return RedirectToAction(nameof(Index));
         }
+
 
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
