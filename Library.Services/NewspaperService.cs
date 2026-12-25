@@ -15,6 +15,13 @@ namespace Library.Services
     public class NewspaperService : INewspaperService
     {
         private IUnitOfWork _unitOfWork;
+        public NewspaperViewModel GetById(int id) => GetNewspaperById(id);
+        public string Insert(NewspaperViewModel model) => InsertNewspaper(model);
+        public void Update(NewspaperViewModel model) => UpdateNewspaper(model);
+        public void Delete(int id) => DeleteNewspaper(id);
+        public PagedResult<NewspaperViewModel> SearchByName(string name, int pageNumber, int pageSize) => GetNewspaperByName(name, pageNumber, pageSize);
+        public string GenerateNextCode() => GenerateNextNewspaperCode();
+
 
         public NewspaperService(IUnitOfWork unitOfWork)
         {

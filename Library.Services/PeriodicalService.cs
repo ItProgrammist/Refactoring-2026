@@ -14,6 +14,13 @@ namespace Library.Services
     public class PeriodicalService : IPeriodicalService
     {
         private IUnitOfWork _unitOfWork;
+        public PeriodicalViewModel GetById(int id) => GetPeriodicalById(id);
+        public string Insert(PeriodicalViewModel model) => InsertPeriodical(model);
+        public void Update(PeriodicalViewModel model) => UpdatePeriodical(model);
+        public void Delete(int id) => DeletePeriodical(id);
+        public PagedResult<PeriodicalViewModel> SearchByName(string name, int pageNumber, int pageSize) => GetPeriodicalByName(name, pageNumber, pageSize);
+        public string GenerateNextCode() => GenerateNextPeriodicalCode();
+
 
         public PeriodicalService(IUnitOfWork unitOfWork)
         {
