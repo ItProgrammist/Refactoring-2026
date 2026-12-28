@@ -23,7 +23,7 @@ namespace Library.Services
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
 
-        public ApplicationUserService(IUnitOfWork unitOfWork, UserManager<ApplicationUser> userManager, 
+        public ApplicationUserService(IUnitOfWork unitOfWork, UserManager<ApplicationUser> userManager,
             RoleManager<IdentityRole> roleManager)
         {
             _unitOfWork = unitOfWork;
@@ -43,7 +43,6 @@ namespace Library.Services
 
             var nextNum = (last != null && int.TryParse(last[^4..], out var n)) ? n + 1 : 1;
             return $"{prefix}-{nextNum:D4}";
-
         }
 
         public PagedResult<ApplicationUserViewModel> GetAll(int pageNumber, int pageSize)
@@ -97,11 +96,11 @@ namespace Library.Services
 
             model.UserName = model.Email;
 
-            var result = await  _userManager.CreateAsync(model,password);
+            var result = await _userManager.CreateAsync(model, password);
 
             if (result.Succeeded)
             {
-               await _userManager.AddToRoleAsync(model, appuser.UserRole);
+                await _userManager.AddToRoleAsync(model, appuser.UserRole);
             }
 
             return result;
@@ -210,12 +209,7 @@ namespace Library.Services
 
         public List<SelectListItem> BuildRoleList()
         {
-            return new List<SelectListItem>
-                {
-                    new SelectListItem { Value = WebSiteRoles.WebSite_Admin, Text = "Admin" },
-                    new SelectListItem { Value = WebSiteRoles.WebSite_Staff, Text = "Staff" },
-                    new SelectListItem { Value = WebSiteRoles.WebSite_Member, Text = "Member" }
-                };
+            return new UserLookupService(_userManager).BuildRoleList();
         }
 
         public async Task SetUserStatusAsync(string userId, UserStatus status)
@@ -248,13 +242,7 @@ namespace Library.Services
 
         public async Task<IEnumerable<SelectListItem>> GetAllMembersAsSelectListAsync()
         {
-            var users = await _userManager.GetUsersInRoleAsync("Member");
-
-            return users.Select(u => new SelectListItem
-            {
-                Value = u.Id,
-                Text = $"{u.FullName} {u.UserCode} "
-            }).ToList();
+            return await new UserLookupService(_userManager).GetAllMembersAsSelectListAsync();
         }
     }
 }
