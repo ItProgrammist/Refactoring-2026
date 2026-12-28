@@ -14,11 +14,24 @@
         public ItemCopy ItemCopy { get; set; }
 
         public ICollection<Fine> Fines { get; set; }
-    }
-}
 
-namespace Library.Models
-{
+        public bool IsOverdue(DateTime currentDate) => currentDate > DueDate;
+
+        public int GetDaysLate(DateTime currentDate) =>
+            IsOverdue(currentDate) ? (currentDate - DueDate).Days : 0;
+
+        public void CompleteReturn(DateTime returnedAt)
+        {
+            ReturnedDate = returnedAt;
+            BorrowedStatus = IsOverdue(returnedAt) ? BorrowedStatus.Overdue : BorrowedStatus.Returned;
+
+            if (ItemCopy != null)
+            {
+                ItemCopy.Available = true;
+            }
+        }
+    }
+
     public enum BorrowedStatus
     {
         Returned, Overdue, Lost, Borrowed
