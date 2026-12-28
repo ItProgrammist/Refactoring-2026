@@ -13,6 +13,10 @@ namespace Library.Services
     public class CountryService : ICountryService
     {
         private IUnitOfWork _unitOfWork;
+        public CountryViewModel GetById(int id) => GetCountryById(id);
+        public string Insert(CountryViewModel model) => InsertCountry(model);
+        public void Update(CountryViewModel model) => UpdateCountry(model);
+        public void Delete(int id) => DeleteCountry(id);
 
         public CountryService(IUnitOfWork unitOfWork)
         {

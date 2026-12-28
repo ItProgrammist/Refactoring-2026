@@ -1,20 +1,15 @@
 ﻿using Library.Utilities;
 using Library.ViewModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Library.Services
 {
-    public interface IGenreService
+    public interface IGenreService : ILookupService<GenreViewModel>
     {
         PagedResult<GenreViewModel> GetAll(int pageNumber, int pageSize);
         GenreViewModel GetGenreById(int GenreId);
-        Task<IEnumerable<GenreViewModel>> GetAllAsync();
-        void UpdateGenre(GenreViewModel genre);
         string InsertGenre(GenreViewModel genre);
+        void UpdateGenre(GenreViewModel genre);
         void DeleteGenre(int id);
+        Task<IEnumerable<GenreViewModel>> GetAllAsync();
     }
 }

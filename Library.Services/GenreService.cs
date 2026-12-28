@@ -13,6 +13,11 @@ namespace Library.Services
     public class GenreService : IGenreService
     {
         private IUnitOfWork _unitOfWork;
+        public GenreViewModel GetById(int id) => GetGenreById(id);
+        public string Insert(GenreViewModel model) => InsertGenre(model);
+        public void Update(GenreViewModel model) => UpdateGenre(model);
+        public void Delete(int id) => DeleteGenre(id);
+
 
         public GenreService(IUnitOfWork unitOfWork)
         {
