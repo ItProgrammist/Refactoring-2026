@@ -12,72 +12,26 @@ using System.Threading.Tasks;
 
 namespace Library.Services
 {
-    public class NewspaperService : INewspaperService
+    public class NewspaperService : LibraryItemServiceBase<Newspaper, NewspaperViewModel>, INewspaperService
     {
-        private IUnitOfWork _unitOfWork;
-        public NewspaperViewModel GetById(int id) => GetNewspaperById(id);
+        protected override string CodePrefix => "NW";
+        protected override string DefaultIncludeProperties => "Language,Category,Publisher";
+
+        public NewspaperService(IUnitOfWork unitOfWork) : base(unitOfWork)
+        {
+        }
+
+        protected override NewspaperViewModel MapToViewModel(Newspaper entity) => new NewspaperViewModel(entity);
+
+        public void DeleteNewspaper(int id) => Delete(id);
+        public NewspaperViewModel GetNewspaperById(int newspaperId) => GetById(newspaperId);
+        public string GenerateNextNewspaperCode() => GenerateNextCode();
         public string Insert(NewspaperViewModel model) => InsertNewspaper(model);
         public void Update(NewspaperViewModel model) => UpdateNewspaper(model);
-        public void Delete(int id) => DeleteNewspaper(id);
-        public PagedResult<NewspaperViewModel> SearchByName(string name, int pageNumber, int pageSize) => GetNewspaperByName(name, pageNumber, pageSize);
-        public string GenerateNextCode() => GenerateNextNewspaperCode();
 
+        public PagedResult<NewspaperViewModel> SearchByName(string name, int pageNumber, int pageSize) =>
+            GetNewspaperByName(name, pageNumber, pageSize);
 
-        public NewspaperService(IUnitOfWork unitOfWork)
-        {
-            _unitOfWork = unitOfWork;
-        }
-
-        public void DeleteNewspaper(int id)
-        {
-            var model = _unitOfWork.GenericRepository<Newspaper>().GetById(id);
-            _unitOfWork.GenericRepository<Newspaper>().Delete(model);
-            _unitOfWork.Save();
-        }
-
-        public PagedResult<NewspaperViewModel> GetAll(int pageNumber, int pageSize)
-        {
-            var vm = new NewspaperViewModel();
-            int totalCount;
-            List<NewspaperViewModel> vmList = new List<NewspaperViewModel>();
-            try
-            {
-                int ExcludeRecords = (pageSize * pageNumber) - pageSize;
-
-                var modelList = _unitOfWork.GenericRepository<Newspaper>()
-                    .GetAll(includeProperties: "Language,Category,Publisher")
-                    .Skip(ExcludeRecords).Take(pageSize).ToList();
-
-                totalCount = _unitOfWork.GenericRepository<Newspaper>().GetAll().ToList().Count;
-
-                vmList = ConvertModelToViewModelList(modelList);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-
-            var result = new PagedResult<NewspaperViewModel>
-            {
-                Data = vmList,
-                TotalItems = totalCount,
-                PageNumber = pageNumber,
-                PageSize = pageSize
-            };
-            return result;
-        }
-
-        private List<NewspaperViewModel> ConvertModelToViewModelList(List<Newspaper> modelList)
-        {
-            return modelList.Select(x => new NewspaperViewModel(x)).ToList();
-        }
-
-        public NewspaperViewModel GetNewspaperById(int newspaperId)
-        {
-            var model = _unitOfWork.GenericRepository<Newspaper>().GetById(newspaperId);
-            var vm = new NewspaperViewModel(model);
-            return vm;
-        }
 
         public string InsertNewspaper(NewspaperViewModel newspaper)
         {
@@ -152,7 +106,6 @@ namespace Library.Services
                 CategoryId = p.CategoryId,
                 PublisherId = p.PublisherId,
                 Description = p.Description,
-
             }).ToList();
 
             return new PagedResult<NewspaperViewModel>
@@ -162,24 +115,6 @@ namespace Library.Services
                 PageNumber = pageNumber,
                 PageSize = pageSize
             };
-        }
-
-        public string GenerateNextNewspaperCode()
-        {
-            var lastnewspaper = _unitOfWork.GenericRepository<Newspaper>()
-            .GetAll()
-            .OrderByDescending(e => e.Id)
-            .FirstOrDefault();
-
-            int lastNumber = 0;
-
-            if (lastnewspaper != null && Regex.IsMatch(lastnewspaper.ItemCode ?? "", @"^ITD-NW-(\d{5})$"))
-            {
-                var match = Regex.Match(lastnewspaper.ItemCode, @"^ITD-NW-(\d{5})$");
-                lastNumber = int.Parse(match.Groups[1].Value);
-            }
-
-            return $"ITD-NW-{(lastNumber + 1).ToString("D5")}";
         }
     }
 }

@@ -11,21 +11,23 @@ using System.Threading.Tasks;
 
 namespace Library.Services
 {
-    public class PeriodicalService : IPeriodicalService
+    public class PeriodicalService : LibraryItemServiceBase<Periodical, PeriodicalViewModel>, IPeriodicalService
     {
-        private IUnitOfWork _unitOfWork;
-        public PeriodicalViewModel GetById(int id) => GetPeriodicalById(id);
+        protected override string CodePrefix => "PR";
+        protected override string DefaultIncludeProperties => "Language,Category,Publisher";
+
+        public PeriodicalService(IUnitOfWork unitOfWork) : base(unitOfWork) { }
+
+        protected override PeriodicalViewModel MapToViewModel(Periodical entity) => new PeriodicalViewModel(entity);
+
+        public void DeletePeriodical(int id) => Delete(id);
+        public PeriodicalViewModel GetPeriodicalById(int periodicalId) => GetById(periodicalId);
+        public string GenerateNextPeriodicalCode() => GenerateNextCode();
         public string Insert(PeriodicalViewModel model) => InsertPeriodical(model);
         public void Update(PeriodicalViewModel model) => UpdatePeriodical(model);
-        public void Delete(int id) => DeletePeriodical(id);
         public PagedResult<PeriodicalViewModel> SearchByName(string name, int pageNumber, int pageSize) => GetPeriodicalByName(name, pageNumber, pageSize);
-        public string GenerateNextCode() => GenerateNextPeriodicalCode();
 
 
-        public PeriodicalService(IUnitOfWork unitOfWork)
-        {
-            _unitOfWork = unitOfWork;
-        }
 
         public bool PeriodicalExists(string itemcode, string issn, string title)
         {
@@ -33,57 +35,6 @@ namespace Library.Services
                 .Any(p => p.Title.ToLower() == title.ToLower() &&
                           p.ItemCode == itemcode &&
                           p.ISSN == issn);
-        }
-
-        public void DeletePeriodical(int id)
-        {
-            var model = _unitOfWork.GenericRepository<Periodical>().GetById(id);
-            _unitOfWork.GenericRepository<Periodical>().Delete(model);
-            _unitOfWork.Save();
-        }
-
-        public PagedResult<PeriodicalViewModel> GetAll(int pageNumber, int pageSize)
-        {
-            var vm = new PeriodicalViewModel();
-            int totalCount;
-            List<PeriodicalViewModel> vmList = new List<PeriodicalViewModel>();
-            try
-            {
-                int ExcludeRecords = (pageSize * pageNumber) - pageSize;
-
-                var modelList = _unitOfWork.GenericRepository<Periodical>()
-                    .GetAll(includeProperties: "Language,Category,Publisher")
-                    .Skip(ExcludeRecords).Take(pageSize).ToList();
-
-                totalCount = _unitOfWork.GenericRepository<Periodical>().GetAll().ToList().Count;
-
-                vmList = ConvertModelToViewModelList(modelList);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-
-            var result = new PagedResult<PeriodicalViewModel>
-            {
-                Data = vmList,
-                TotalItems = totalCount,
-                PageNumber = pageNumber,
-                PageSize = pageSize
-            };
-            return result;
-        }
-
-        private List<PeriodicalViewModel> ConvertModelToViewModelList(List<Periodical> modelList)
-        {
-            return modelList.Select(x => new PeriodicalViewModel(x)).ToList();
-        }
-
-        public PeriodicalViewModel GetPeriodicalById(int periodicalId)
-        {
-            var model = _unitOfWork.GenericRepository<Periodical>().GetById(periodicalId);
-            var vm = new PeriodicalViewModel(model);
-            return vm;
         }
 
         public string InsertPeriodical(PeriodicalViewModel periodical)
@@ -133,24 +84,6 @@ namespace Library.Services
 
             _unitOfWork.GenericRepository<Periodical>().Update(ModelById);
             _unitOfWork.Save();
-        }
-
-        public string GenerateNextPeriodicalCode()
-        {
-            var lastPeriodical = _unitOfWork.GenericRepository<Periodical>()
-            .GetAll()
-            .OrderByDescending(e => e.Id)
-            .FirstOrDefault();
-
-            int lastNumber = 0;
-
-            if (lastPeriodical != null && Regex.IsMatch(lastPeriodical.ItemCode ?? "", @"^ITD-PR-(\d{5})$"))
-            {
-                var match = Regex.Match(lastPeriodical.ItemCode, @"^ITD-PR-(\d{5})$");
-                lastNumber = int.Parse(match.Groups[1].Value);
-            }
-
-            return $"ITD-PR-{(lastNumber + 1).ToString("D5")}";
         }
 
         public PagedResult<PeriodicalViewModel> GetPeriodicalByName(string name, int pageNumber, int pageSize)
